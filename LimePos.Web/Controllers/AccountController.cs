@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace LimePos.Web.Controllers
 {
-    [AllowAnonymous] // ⬅ Login ve Register sayfaları için erişime izin ver
+    [AllowAnonymous] // Login ve Register sayfaları için erişime izin ver
     public class AccountController : Controller
     {
         private readonly UserManager<AppUser> _userManager;
@@ -21,16 +21,19 @@ namespace LimePos.Web.Controllers
             _signInManager = signInManager;
         }
 
+        // 🔹 LOGIN GET
         [HttpGet]
         public IActionResult Login()
         {
-            if (User.Identity.IsAuthenticated)
+            if (User.Identity != null && User.Identity.IsAuthenticated)
                 return RedirectToAction("Index", "Home");
 
             return View();
         }
 
+        // 🔹 LOGIN POST
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(string email, string password)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
@@ -49,7 +52,7 @@ namespace LimePos.Web.Controllers
             var result = await _signInManager.PasswordSignInAsync(user, password, false, false);
             if (result.Succeeded)
             {
-                // FullName'i kimlik bilgisine ekle
+                // Kullanıcıyı giriş yaptır
                 var claims = new List<Claim>
                 {
                     new Claim(ClaimTypes.Name, user.FullName ?? user.UserName)
@@ -64,16 +67,19 @@ namespace LimePos.Web.Controllers
             return View();
         }
 
+        // 🔹 REGISTER GET
         [HttpGet]
         public IActionResult Register()
         {
-            if (User.Identity.IsAuthenticated)
+            if (User.Identity != null && User.Identity.IsAuthenticated)
                 return RedirectToAction("Index", "Home");
 
             return View();
         }
 
+        // 🔹 REGISTER POST
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(string fullName, string email, string password)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
@@ -92,7 +98,7 @@ namespace LimePos.Web.Controllers
             var result = await _userManager.CreateAsync(user, password);
             if (result.Succeeded)
             {
-                // Giriş yapmadan login ekranına yönlendir
+                // Kayıt başarılı → Login sayfasına yönlendir
                 return RedirectToAction("Login", "Account");
             }
 
@@ -102,11 +108,17 @@ namespace LimePos.Web.Controllers
             return View();
         }
 
+        // 🔒 LOGOUT
+        [Authorize]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
+            // Oturumu ve kimlik çerezlerini temizle
             await _signInManager.SignOutAsync();
             await HttpContext.SignOutAsync();
+
+            // Giriş sayfasına yönlendir
             return RedirectToAction("Login", "Account");
         }
     }

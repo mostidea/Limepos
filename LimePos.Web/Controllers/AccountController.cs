@@ -1,133 +1,113 @@
 ﻿using LimePos.Infrastructure.Identity;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authentication;
+using System.Security.Claims;
 using System.Threading.Tasks;
+using System.Collections.Generic;
+using Microsoft.AspNetCore.Authorization;
 
 namespace LimePos.Web.Controllers
 {
+    [AllowAnonymous] // ⬅ Login ve Register sayfaları için erişime izin ver
     public class AccountController : Controller
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly SignInManager<AppUser> _signInManager;
-        private readonly RoleManager<AppRole> _roleManager;
 
-        public AccountController(
-            UserManager<AppUser> userManager,
-            SignInManager<AppUser> signInManager,
-            RoleManager<AppRole> roleManager)
+        public AccountController(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager)
         {
             _userManager = userManager;
             _signInManager = signInManager;
-            _roleManager = roleManager;
         }
 
-        // 🟢 LOGIN SAYFASI (GET)
         [HttpGet]
-        [AllowAnonymous]
         public IActionResult Login()
         {
-            return View();
-        }
-
-        // 🟢 LOGIN İŞLEMİ (POST)
-        [HttpPost]
-        [AllowAnonymous]
-        public async Task<IActionResult> Login(string usernameOrEmail, string password, bool rememberMe)
-        {
-            if (string.IsNullOrWhiteSpace(usernameOrEmail) || string.IsNullOrWhiteSpace(password))
-            {
-                ViewBag.Error = "Kullanıcı adı ve şifre zorunludur.";
-                return View();
-            }
-
-            // Kullanıcı adı ya da e-posta ile bul
-            var user = await _userManager.FindByNameAsync(usernameOrEmail)
-                       ?? await _userManager.FindByEmailAsync(usernameOrEmail);
-
-            if (user == null)
-            {
-                ViewBag.Error = "Kullanıcı bulunamadı.";
-                return View();
-            }
-
-            var result = await _signInManager.PasswordSignInAsync(user.UserName, password, rememberMe, false);
-
-            if (result.Succeeded)
+            if (User.Identity.IsAuthenticated)
                 return RedirectToAction("Index", "Home");
 
-            ViewBag.Error = "Kullanıcı adı veya şifre hatalı.";
             return View();
         }
 
-        // 🟢 REGISTER SAYFASI (GET)
-        [HttpGet]
-        [AllowAnonymous]
-        public IActionResult Register()
-        {
-            return View();
-        }
-
-        // 🟢 REGISTER İŞLEMİ (POST)
         [HttpPost]
-        [AllowAnonymous]
-        public async Task<IActionResult> Register(string username, string email, string password, string fullName)
+        public async Task<IActionResult> Login(string email, string password)
         {
-            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password) || string.IsNullOrWhiteSpace(email))
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
-                ViewBag.Error = "Tüm alanları doldurmanız gerekiyor.";
+                ModelState.AddModelError("", "E-posta ve şifre zorunludur.");
                 return View();
             }
 
-            // Kullanıcı adı veya e-posta zaten kayıtlı mı?
-            var existingUser = await _userManager.FindByNameAsync(username)
-                               ?? await _userManager.FindByEmailAsync(email);
-
-            if (existingUser != null)
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
             {
-                ViewBag.Error = "Bu kullanıcı adı veya e-posta zaten kayıtlı.";
+                ModelState.AddModelError("", "Kullanıcı bulunamadı.");
+                return View();
+            }
+
+            var result = await _signInManager.PasswordSignInAsync(user, password, false, false);
+            if (result.Succeeded)
+            {
+                // FullName'i kimlik bilgisine ekle
+                var claims = new List<Claim>
+                {
+                    new Claim(ClaimTypes.Name, user.FullName ?? user.UserName)
+                };
+                var identity = new ClaimsIdentity(claims, "login");
+                await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
+
+                return RedirectToAction("Index", "Home");
+            }
+
+            ModelState.AddModelError("", "Giriş başarısız. Bilgilerinizi kontrol edin.");
+            return View();
+        }
+
+        [HttpGet]
+        public IActionResult Register()
+        {
+            if (User.Identity.IsAuthenticated)
+                return RedirectToAction("Index", "Home");
+
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Register(string fullName, string email, string password)
+        {
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            {
+                ModelState.AddModelError("", "E-posta ve şifre zorunludur.");
                 return View();
             }
 
             var user = new AppUser
             {
-                UserName = username,
+                UserName = email,
                 Email = email,
-                FullName = fullName ?? string.Empty
+                FullName = fullName
             };
 
             var result = await _userManager.CreateAsync(user, password);
             if (result.Succeeded)
             {
-                // 🟢 Rol kontrolü: Admin yoksa oluştur
-                if (!await _roleManager.RoleExistsAsync("Admin"))
-                    await _roleManager.CreateAsync(new AppRole { Name = "Admin" });
-
-                await _userManager.AddToRoleAsync(user, "Admin");
-
-                await _signInManager.SignInAsync(user, false);
-                return RedirectToAction("Index", "Home");
+                // Giriş yapmadan login ekranına yönlendir
+                return RedirectToAction("Login", "Account");
             }
 
-            // Hata mesajlarını ViewBag’e aktar
-            ViewBag.Error = string.Join("<br>", result.Errors.Select(e => e.Description));
+            foreach (var error in result.Errors)
+                ModelState.AddModelError("", error.Description);
+
             return View();
         }
 
-        // 🟢 ÇIKIŞ
-        [Authorize]
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            return RedirectToAction("Login");
-        }
-
-        // 🟢 Erişim Engellendi
-        [AllowAnonymous]
-        public IActionResult AccessDenied()
-        {
-            return View();
+            await HttpContext.SignOutAsync();
+            return RedirectToAction("Login", "Account");
         }
     }
 }

@@ -7,14 +7,16 @@
 <head>
     <meta charset="utf-8" />
     <title>Kayıt Ol | LimePos</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <style>
         body {
-            background: linear-gradient(135deg,#004e92,#00ffd1);
-            min-height: 100vh;
+            background: linear-gradient(145deg, #dff8f2, #f8f9fa);
+            height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -23,81 +25,143 @@
 
         .register-card {
             background: #fff;
-            border-radius: 16px;
-            padding: 40px 35px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-            width: 420px;
-            text-align: center;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            padding: 40px 45px;
+            width: 460px;
+            animation: fadeIn 0.6s ease;
         }
 
-            .register-card img {
-                width: 85px;
-                margin-bottom: 20px;
-            }
+        .brand-logo {
+            width: 70px;
+            animation: spin 4s linear infinite;
+        }
+
+        @@keyframes spin {
+            from
+
+        {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+
+        }
 
         .btn-register {
-            background-color: #00ffd1;
-            border: none;
-            color: #004e92;
+            background: linear-gradient(90deg, #00C389, #007B8F);
+            color: white;
             font-weight: 600;
             border-radius: 10px;
             transition: 0.3s;
         }
 
             .btn-register:hover {
-                background-color: #00e3be;
+                transform: translateY(-1px);
+                filter: brightness(1.05);
             }
 
-        .form-control {
-            border-radius: 10px;
+        .toggle-password {
+            cursor: pointer;
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
         }
 
-        .text-muted a {
-            color: #004e92;
-            font-weight: 600;
-            text-decoration: none;
+        @@keyframes fadeIn {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(15px);
         }
 
-        .alert {
-            border-radius: 10px;
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
         }
     </style>
 </head>
 <body>
     <div class="register-card">
-        <img src="~/assets/images/logo-light.png" alt="LimePos Logo" />
-        <h5 class="fw-bold mb-4 text-dark">Yeni Hesap Oluştur</h5>
+        <div class="text-center mb-4">
+            <img src="~/Theme/assets/images/logo.png" class="brand-logo mb-2" alt="LimePos Logo" />
+            <h3>LimePos Kayıt</h3>
+            <p class="text-muted">Yeni hesabınızı oluşturun</p>
+        </div>
 
-        @if (ViewBag.Error != null)
-        {
-            <div class="alert alert-danger">@Html.Raw(ViewBag.Error)</div>
-        }
-
-        <form method="post" action="/Account/Register">
-            <div class="mb-3 text-start">
-                <label class="form-label fw-semibold">Kullanıcı Adı</label>
-                <input type="text" name="username" class="form-control" placeholder="Kullanıcı adınız" />
+        <form asp-action="Register" method="post" onsubmit="return validateRegister(event)">
+            <div class="mb-3">
+                <label class="form-label">Ad Soyad</label>
+                <input type="text" name="fullName" class="form-control" placeholder="Adınız Soyadınız" required />
             </div>
 
-            <div class="mb-3 text-start">
-                <label class="form-label fw-semibold">E-posta</label>
-                <input type="email" name="email" class="form-control" placeholder="E-posta adresiniz" />
+            <div class="mb-3">
+                <label class="form-label">E-posta</label>
+                <input type="email" name="email" class="form-control" placeholder="ornek@mail.com" required />
             </div>
 
-            <div class="mb-3 text-start">
-                <label class="form-label fw-semibold">Ad Soyad</label>
-                <input type="text" name="fullName" class="form-control" placeholder="Ad Soyad" />
-            </div>
-
-            <div class="mb-3 text-start">
-                <label class="form-label fw-semibold">Şifre</label>
-                <input type="password" name="password" class="form-control" placeholder="Şifre" />
+            <div class="mb-3 position-relative">
+                <label class="form-label">Şifre</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required />
+                <i class="bi bi-eye toggle-password" onclick="togglePassword()"></i>
             </div>
 
             <button type="submit" class="btn btn-register w-100 py-2">Kayıt Ol</button>
 
-            <p class="text-muted mt-3">Zaten hesabınız var mı? <a href="/Account/Login">Giriş Yap</a></p>
+            <div class="text-center mt-3">
+                <p class="text-muted">
+                    Zaten hesabınız var mı?
+                    <a href="@Url.Action("Login", "Account")" class="text-success fw-semibold">Giriş Yap</a>
+                </p>
+            </div>
         </form>
     </div>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById("password");
+            const icon = document.querySelector(".toggle-password");
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace("bi-eye", "bi-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.replace("bi-eye-slash", "bi-eye");
+            }
+        }
+
+        function validateRegister(e) {
+            const fullName = document.querySelector('input[name="fullName"]').value.trim();
+            const email = document.querySelector('input[name="email"]').value.trim();
+            const password = document.querySelector('input[name="password"]').value.trim();
+
+            if (!fullName || !email || !password) {
+                e.preventDefault();
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Eksik Bilgi!',
+                    text: 'Lütfen tüm alanları doldurun.',
+                    confirmButtonColor: '#00C389'
+                });
+                return false;
+            }
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Kayıt Başarılı 🎉',
+                text: 'Giriş sayfasına yönlendiriliyorsunuz...',
+                timer: 1500,
+                showConfirmButton: false
+            });
+            return true;
+        }
+    </script>
 </body>
 </html>

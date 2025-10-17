@@ -7,92 +7,179 @@
 <head>
     <meta charset="utf-8" />
     <title>Giriş Yap | LimePos</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
 
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <style>
         body {
-            background: linear-gradient(135deg,#00ffd1,#004e92);
-            min-height: 100vh;
+            background: linear-gradient(135deg, #e8fdf5 0%, #f9fafb 100%);
+            height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: 'Inter', sans-serif;
+            overflow: hidden;
         }
 
         .login-card {
             background: #fff;
-            border-radius: 16px;
-            padding: 40px 35px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-            width: 400px;
-            text-align: center;
+            border-radius: 20px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+            padding: 40px 45px;
+            width: 420px;
+            animation: fadeIn 0.6s ease;
         }
 
-            .login-card img {
-                width: 85px;
-                margin-bottom: 20px;
-            }
-
-        .btn-login {
-            background-color: #00ffd1;
-            border: none;
-            color: #004e92;
-            font-weight: 600;
-            border-radius: 10px;
-            transition: 0.3s;
+        .brand-logo {
+            width: 70px;
+            animation: spin 4s linear infinite;
         }
 
-            .btn-login:hover {
-                background-color: #00e3be;
-            }
+        @@keyframes spin {
+            from
+
+        {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+
+        }
+
+        .login-card h3 {
+            font-weight: 700;
+            color: #222;
+        }
 
         .form-control {
             border-radius: 10px;
+            border: 1px solid #ddd;
+            transition: 0.25s;
         }
 
-        .text-muted a {
-            color: #004e92;
+            .form-control:focus {
+                border-color: #00C389;
+                box-shadow: 0 0 0 0.2rem rgba(0, 195, 137, 0.25);
+            }
+
+        .btn-login {
+            background: linear-gradient(90deg, #00C389, #007B8F);
+            color: white;
             font-weight: 600;
-            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
         }
 
-        .alert {
-            border-radius: 10px;
+            .btn-login:hover {
+                transform: translateY(-1px);
+                filter: brightness(1.05);
+            }
+
+        .toggle-password {
+            cursor: pointer;
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 18px;
+        }
+
+       @@keyframes fadeIn {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
         }
     </style>
 </head>
 <body>
     <div class="login-card">
-        <img src="~/assets/images/logo-light.png" alt="LimePos Logo" />
-        <h5 class="fw-bold mb-4 text-dark">Hesabınıza Giriş Yapın</h5>
+        <div class="text-center mb-4">
+            <img src="~/Theme/assets/images/logo.png" class="brand-logo mb-2" alt="LimePos Logo" />
+            <h3>LimePos Giriş</h3>
+            <p class="text-muted">Lütfen hesabınıza giriş yapın</p>
+        </div>
 
-        @if (ViewBag.Error != null)
-        {
-            <div class="alert alert-danger">@Html.Raw(ViewBag.Error)</div>
-        }
-
-        <form method="post" action="/Account/Login">
-            <div class="mb-3 text-start">
-                <label class="form-label fw-semibold">Kullanıcı Adı veya E-posta</label>
-                <input type="text" name="usernameOrEmail" class="form-control" placeholder="admin veya admin@mail.com" />
+        <form asp-action="Login" method="post" onsubmit="return validateLogin(event)">
+            <div class="mb-3">
+                <label class="form-label">E-posta</label>
+                <input type="email" name="email" class="form-control" placeholder="ornek@mail.com" required />
             </div>
 
-            <div class="mb-3 text-start">
-                <label class="form-label fw-semibold">Şifre</label>
-                <input type="password" name="password" class="form-control" placeholder="Şifre" />
-            </div>
-
-            <div class="form-check text-start mb-3">
-                <input type="checkbox" name="rememberMe" class="form-check-input" id="rememberMe" />
-                <label for="rememberMe" class="form-check-label">Beni Hatırla</label>
+            <div class="mb-3 position-relative">
+                <label class="form-label">Şifre</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required />
+                <i class="bi bi-eye toggle-password" onclick="togglePassword()"></i>
             </div>
 
             <button type="submit" class="btn btn-login w-100 py-2">Giriş Yap</button>
 
-            <p class="text-muted mt-3">Hesabınız yok mu? <a href="/Account/Register">Kayıt Ol</a></p>
+            <div class="register-link">
+                <p class="text-muted mt-3 mb-0">
+                    Hesabınız yok mu?
+                    <a href="@Url.Action("Register", "Account")" class="text-success fw-semibold">Kayıt Ol</a>
+                </p>
+            </div>
         </form>
     </div>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById("password");
+            const icon = document.querySelector(".toggle-password");
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace("bi-eye", "bi-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.replace("bi-eye-slash", "bi-eye");
+            }
+        }
+
+        function validateLogin(e) {
+            const email = document.querySelector('input[name="email"]').value.trim();
+            const password = document.querySelector('input[name="password"]').value.trim();
+            if (!email || !password) {
+                e.preventDefault();
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Eksik Bilgi!',
+                    text: 'Lütfen tüm alanları doldurun.',
+                    confirmButtonColor: '#00C389'
+                });
+                return false;
+            }
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Giriş Başarılı!',
+                text: 'Yönlendiriliyorsunuz...',
+                timer: 1500,
+                showConfirmButton: false
+            });
+            return true;
+        }
+    </script>
 </body>
 </html>

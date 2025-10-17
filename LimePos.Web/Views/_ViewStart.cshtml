@@ -1,3 +1,12 @@
 ﻿@{
-    Layout = "_Layout";
+    // 🔹 Eğer AccountController (Login/Register) aktifse layout yüklenmez
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    if (controller == "Account")
+    {
+        Layout = null;
+    }
+    else
+    {
+        Layout = "_Layout";
+    }
 }

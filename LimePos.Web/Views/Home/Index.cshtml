@@ -1,0 +1,128 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- Dashboard CSS (eğer özel stil eklenecekse) -->
+@section Styles {
+    <style>
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .metric-card {
+            transition: all 0.2s ease;
+        }
+
+            .metric-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+            }
+
+        .chart-container {
+            height: 260px;
+        }
+    </style>
+}
+
+<div class="container-fluid px-4 py-3">
+    <h4 class="fw-semibold mb-4">Good Morning, <span class="text-primary">User!</span></h4>
+
+    <div class="row g-3">
+        <div class="col-xl-3 col-sm-6">
+            <div class="card metric-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Sessions</h6>
+                        <h3 class="mb-0">24k</h3>
+                        <small class="text-success">+8.5% New Sessions</small>
+                    </div>
+                    <i class="iconoir-stats-up text-primary fs-3"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-sm-6">
+            <div class="card metric-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Avg. Session</h6>
+                        <h3 class="mb-0">00:18</h3>
+                        <small class="text-info">+1.5% Weekly Avg</small>
+                    </div>
+                    <i class="iconoir-clock text-info fs-3"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-sm-6">
+            <div class="card metric-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Bounce Rate</h6>
+                        <h3 class="mb-0">36.45%</h3>
+                        <small class="text-danger">8% Up Weekly</small>
+                    </div>
+                    <i class="iconoir-graph-up text-danger fs-3"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-sm-6">
+            <div class="card metric-card p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">New Visitors</h6>
+                        <h3 class="mb-0">1,282</h3>
+                        <small class="text-success">+6 This Week</small>
+                    </div>
+                    <i class="iconoir-user text-success fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart alanı -->
+    <div class="card mt-4 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-semibold mb-0">Audience Overview</h5>
+            <select class="form-select form-select-sm" style="width:120px;">
+                <option selected>This Year</option>
+                <option>Last Year</option>
+            </select>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="audienceChart"></canvas>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('audienceChart');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Visitors',
+                    data: [30, 45, 40, 55, 50, 65, 70, 60, 80, 90, 110, 120],
+                    fill: true,
+                    borderColor: '#2eca6a',
+                    backgroundColor: 'rgba(46, 202, 106, 0.1)',
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    </script>
+}

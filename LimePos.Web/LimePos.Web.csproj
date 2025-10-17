@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LimePos.Application\LimePos.Application.csproj" />
+    <ProjectReference Include="..\LimePos.Infrastructure\LimePos.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

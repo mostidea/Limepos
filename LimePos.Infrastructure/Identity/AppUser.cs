@@ -7,5 +7,8 @@ namespace LimePos.Infrastructure.Identity
     {
         // Hangi şirkete ait olduğunu tutar
         public int? CompanyId { get; set; }
+
+        // 👇 Ad Soyad bilgisi
+        public string? FullName { get; set; }
     }
 }

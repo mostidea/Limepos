@@ -2,7 +2,7 @@
     Layout = null;
 }
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-startbar="light" data-bs-theme="light">
+<html lang="tr" dir="ltr" data-startbar="light" data-bs-theme="light">
 
 <head>
     <meta charset="utf-8" />
@@ -18,41 +18,41 @@
     <link href="~/assets/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
     <link href="~/assets/css/icons.min.css" rel="stylesheet" type="text/css" />
     <link href="~/assets/css/app.min.css" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/iconoir@6.6.1/css/iconoir.css" />
+
+    <!-- ✅ Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
 
     @RenderSection("Styles", required: false)
 </head>
 
 <body>
-
     <!-- Top Bar Start -->
     <div class="topbar d-print-none">
         <div class="container-xxl">
             <nav class="topbar-custom d-flex justify-content-between" id="topbar-custom">
-
                 <ul class="topbar-item list-unstyled d-inline-flex align-items-center mb-0">
                     <li>
                         <button class="nav-link mobile-menu-btn nav-icon" id="togglemenu">
-                            <i class="iconoir-menu-scale"></i>
+                            <i class="bi bi-list"></i>
                         </button>
                     </li>
                     <li class="mx-3 welcome-text">
-                        <h3 class="mb-0 fw-bold text-truncate">Good Morning, User!</h3>
+                        <h3 class="mb-0 fw-bold text-truncate">Hoş Geldin, User!</h3>
                     </li>
                 </ul>
 
                 <ul class="topbar-item list-unstyled d-inline-flex align-items-center mb-0">
                     <li class="hide-phone app-search">
                         <form role="search" action="#" method="get">
-                            <input type="search" name="search" class="form-control top-search mb-0" placeholder="Search here..." />
-                            <button type="submit"><i class="iconoir-search"></i></button>
+                            <input type="search" name="search" class="form-control top-search mb-0" placeholder="Ara..." />
+                            <button type="submit"><i class="bi bi-search"></i></button>
                         </form>
                     </li>
 
                     <li class="topbar-item">
                         <a class="nav-link nav-icon" href="javascript:void(0);" id="light-dark-mode">
-                            <i class="icofont-moon dark-mode"></i>
-                            <i class="icofont-sun light-mode"></i>
+                            <i class="bi bi-moon-fill dark-mode"></i>
+                            <i class="bi bi-sun-fill light-mode"></i>
                         </a>
                     </li>
 
@@ -71,8 +71,8 @@
                                 </div>
                             </div>
                             <div class="dropdown-divider mt-0"></div>
-                            <a class="dropdown-item" href="#"><i class="las la-user fs-18 me-1"></i> Profile</a>
-                            <a class="dropdown-item text-danger" href="#"><i class="las la-power-off fs-18 me-1"></i> Logout</a>
+                            <a class="dropdown-item" href="#"><i class="bi bi-person-fill me-2"></i>Profil</a>
+                            <a class="dropdown-item text-danger" href="#"><i class="bi bi-box-arrow-right me-2"></i>Çıkış Yap</a>
                         </div>
                     </li>
                 </ul>
@@ -97,66 +97,137 @@
         <div class="startbar-menu">
             <div class="startbar-collapse" id="startbarCollapse" data-simplebar>
                 <ul class="navbar-nav w-100">
-                    <li class="menu-label pt-0 mt-0"><span>Main Menu</span></li>
+                    <li class="menu-label pt-0 mt-0"><span>Ana Menü</span></li>
 
+                    <!-- Dashboard -->
                     <li class="nav-item">
-                        <a class="nav-link" href="#sidebarDashboards" data-bs-toggle="collapse" role="button" aria-expanded="false">
-                            <i class="iconoir-home-simple menu-icon"></i><span>Dashboards</span>
+                        <a class="nav-link" href="/Home/Index">
+                            <i class="bi bi-speedometer2 menu-icon"></i><span>Dashboard</span>
                         </a>
-                        <div class="collapse" id="sidebarDashboards">
+                    </li>
+
+                    <!-- Müşteriler -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Customers/Index">
+                            <i class="bi bi-people-fill menu-icon"></i><span>Müşteriler</span>
+                        </a>
+                    </li>
+
+                    <!-- Ürün & Stok -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="#sidebarProducts" data-bs-toggle="collapse" role="button" aria-expanded="false">
+                            <i class="bi bi-box-seam menu-icon"></i><span>Ürün & Stok</span>
+                        </a>
+                        <div class="collapse" id="sidebarProducts">
                             <ul class="nav flex-column">
-                                <li class="nav-item"><a class="nav-link" href="/Home/Index">Analytics</a></li>
-                                <li class="nav-item"><a class="nav-link" href="/Ecommerce/Index">Ecommerce</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-cube me-2"></i>Ürünler</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-clipboard-data me-2"></i>Stok Sayımı</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-exclamation-circle me-2"></i>Azalan Ürünler</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-building me-2"></i>Depolar</a></li>
                             </ul>
                         </div>
                     </li>
 
+                    <!-- Alım & Satış -->
                     <li class="nav-item">
-                        <a class="nav-link" href="#sidebarApplications" data-bs-toggle="collapse" role="button" aria-expanded="false">
-                            <i class="iconoir-view-grid menu-icon"></i><span>Applications</span>
+                        <a class="nav-link" href="#sidebarInvoices" data-bs-toggle="collapse" role="button" aria-expanded="false">
+                            <i class="bi bi-receipt-cutoff menu-icon"></i><span>Alım & Satış</span>
                         </a>
-                        <div class="collapse" id="sidebarApplications">
+                        <div class="collapse" id="sidebarInvoices">
                             <ul class="nav flex-column">
-                                <li class="nav-item"><a class="nav-link" href="/Customers/Index">Customers</a></li>
-                                <li class="nav-item"><a class="nav-link" href="/Reports/Index">Reports</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-cart-check me-2"></i>Satış Faturaları</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-cart-plus me-2"></i>Alım Faturaları</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-wallet2 me-2"></i>Tahsilatlar</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-credit-card me-2"></i>Ödemeler</a></li>
                             </ul>
                         </div>
                     </li>
 
-                    <li class="menu-label mt-2"><span>Components</span></li>
-
+                    <!-- Reçete & Üretim -->
                     <li class="nav-item">
-                        <a class="nav-link" href="#sidebarUI" data-bs-toggle="collapse" role="button" aria-expanded="false">
-                            <i class="iconoir-compact-disc menu-icon"></i><span>UI Elements</span>
+                        <a class="nav-link" href="#sidebarRecipes" data-bs-toggle="collapse" role="button" aria-expanded="false">
+                            <i class="bi bi-journal-text menu-icon"></i><span>Reçete & Üretim</span>
                         </a>
-                        <div class="collapse" id="sidebarUI">
+                        <div class="collapse" id="sidebarRecipes">
                             <ul class="nav flex-column">
-                                <li class="nav-item"><a class="nav-link" href="#">Buttons</a></li>
-                                <li class="nav-item"><a class="nav-link" href="#">Cards</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-book me-2"></i>Reçeteler</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-diagram-2 me-2"></i>Yarı Mamuller</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-gear-fill me-2"></i>Üretim Takibi</a></li>
                             </ul>
                         </div>
                     </li>
 
+                    <!-- Giderler -->
                     <li class="nav-item">
-                        <a class="nav-link" href="#sidebarForms" data-bs-toggle="collapse" role="button" aria-expanded="false">
-                            <i class="iconoir-journal-page menu-icon"></i><span>Forms</span>
+                        <a class="nav-link" href="#sidebarExpenses" data-bs-toggle="collapse" role="button" aria-expanded="false">
+                            <i class="bi bi-cash-coin menu-icon"></i><span>Gider Yönetimi</span>
                         </a>
-                        <div class="collapse" id="sidebarForms">
+                        <div class="collapse" id="sidebarExpenses">
                             <ul class="nav flex-column">
-                                <li class="nav-item"><a class="nav-link" href="#">Basic Elements</a></li>
-                                <li class="nav-item"><a class="nav-link" href="#">Validation</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-person-hearts me-2"></i>Personel Yemeği</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-cup-hot me-2"></i>İkramlar</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-bag-x me-2"></i>Harici Giderler</a></li>
                             </ul>
                         </div>
                     </li>
 
+                    <!-- Finans -->
                     <li class="nav-item">
-                        <a class="nav-link" href="#sidebarCharts" data-bs-toggle="collapse" role="button" aria-expanded="false">
-                            <i class="iconoir-candlestick-chart menu-icon"></i><span>Charts</span>
+                        <a class="nav-link" href="#sidebarFinance" data-bs-toggle="collapse" role="button" aria-expanded="false">
+                            <i class="bi bi-bank menu-icon"></i><span>Finans & Kasa</span>
                         </a>
-                        <div class="collapse" id="sidebarCharts">
+                        <div class="collapse" id="sidebarFinance">
                             <ul class="nav flex-column">
-                                <li class="nav-item"><a class="nav-link" href="#">Chart.js</a></li>
-                                <li class="nav-item"><a class="nav-link" href="#">Apex Charts</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-cash me-2"></i>Kasa İşlemleri</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-building-fill-gear me-2"></i>Banka Hesapları</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-credit-card-2-front me-2"></i>POS Tahsilatları</a></li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <!-- Raporlar -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="#sidebarReports" data-bs-toggle="collapse" role="button" aria-expanded="false">
+                            <i class="bi bi-graph-up-arrow menu-icon"></i><span>Raporlar</span>
+                        </a>
+                        <div class="collapse" id="sidebarReports">
+                            <ul class="nav flex-column">
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-bar-chart-line me-2"></i>Satış Raporu</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-file-earmark-text me-2"></i>Alım Raporu</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-box-seam me-2"></i>Stok Raporu</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-graph-up me-2"></i>Maliyet Analizi</a></li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <!-- Tanımlar -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="#sidebarDefinitions" data-bs-toggle="collapse" role="button" aria-expanded="false">
+                            <i class="bi bi-gear-fill menu-icon"></i><span>Tanımlar</span>
+                        </a>
+                        <div class="collapse" id="sidebarDefinitions">
+                            <ul class="nav flex-column">
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-list-ul me-2"></i>Birimler</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-percent me-2"></i>KDV Oranları</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-tags me-2"></i>Markalar</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-boxes me-2"></i>Kullanım Biçimleri</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-tools me-2"></i>Hizmetler</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-pc-display me-2"></i>Demirbaşlar</a></li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <!-- Yönetim -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="#sidebarAdmin" data-bs-toggle="collapse" role="button" aria-expanded="false">
+                            <i class="bi bi-person-gear menu-icon"></i><span>Yönetim</span>
+                        </a>
+                        <div class="collapse" id="sidebarAdmin">
+                            <ul class="nav flex-column">
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-people me-2"></i>Kullanıcılar</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-shield-lock me-2"></i>Roller & İzinler</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-bell me-2"></i>Bildirimler</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-credit-card-2-back me-2"></i>Ödeme Yöntemleri</a></li>
                             </ul>
                         </div>
                     </li>
@@ -164,10 +235,10 @@
 
                 <div class="update-msg text-center mt-4">
                     <div class="d-flex justify-content-center align-items-center thumb-lg update-icon-box rounded-circle mx-auto">
-                        <i class="iconoir-peace-hand h3 align-self-center mb-0 text-primary"></i>
+                        <i class="bi bi-peace h3 align-self-center mb-0 text-primary"></i>
                     </div>
                     <h6 class="mt-3">LimePos Admin</h6>
-                    <p class="text-muted">Manage your business easily.</p>
+                    <p class="text-muted">İşletmeni kolayca yönet.</p>
                 </div>
             </div>
         </div>
@@ -191,7 +262,7 @@
                             <p class="text-muted mb-0">
                                 © @DateTime.Now.Year LimePos
                                 <span class="text-muted d-none d-sm-inline-block float-end">
-                                    Developed with <i class="iconoir-heart text-danger"></i>
+                                    Developed with <i class="bi bi-heart-fill text-danger"></i>
                                 </span>
                             </p>
                         </div>
@@ -205,6 +276,8 @@
     <script src="~/assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="~/assets/libs/simplebar/simplebar.min.js"></script>
     <script src="~/assets/js/app.js"></script>
+
+
 
     @RenderSection("Scripts", required: false)
 </body>

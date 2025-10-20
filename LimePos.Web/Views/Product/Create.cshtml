@@ -1,0 +1,89 @@
+﻿@model LimePos.Domain.Entities.Product
+@{
+    ViewData["Title"] = "Yeni Ürün Ekle";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid px-4 mt-4">
+    <div class="card shadow-sm border-0 rounded-4" style="max-width: 900px; margin:auto;">
+        <div class="card-header bg-white border-0 py-3">
+            <h4 class="fw-bold text-primary mb-0">
+                <i class="bi bi-box-seam me-2"></i>Yeni Ürün Ekle
+            </h4>
+        </div>
+
+        <div class="card-body px-4 pb-4">
+            <form asp-action="Create" method="post">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Ürün Adı</label>
+                        <input asp-for="Name" class="form-control form-control-lg rounded-3" placeholder="Ürün adını girin" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Kategori</label>
+                        <input asp-for="Category" class="form-control form-control-lg rounded-3" placeholder="Kategori adı" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Alış Fiyatı</label>
+                        <input asp-for="PurchasePrice" type="number" step="0.01" class="form-control form-control-lg rounded-3" placeholder="0,00 ₺" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Satış Fiyatı</label>
+                        <input asp-for="SalePrice" type="number" step="0.01" class="form-control form-control-lg rounded-3" placeholder="0,00 ₺" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Stok Miktarı</label>
+                        <input asp-for="StockQuantity" type="number" class="form-control form-control-lg rounded-3" placeholder="0" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Birim</label>
+                        <input asp-for="Unit" class="form-control form-control-lg rounded-3" placeholder="Adet, Kg, Litre..." />
+                    </div>
+
+                   @*  <div class="col-md-6">
+                        <label class="form-label fw-semibold">Oluşturulma Tarihi</label>
+                        <input asp-for="CreatedAt" type="date" class="form-control form-control-lg rounded-3" />
+                    </div>
+                </div> *@
+
+                <div class="mt-4 text-end">
+                    <button type="submit" class="btn btn-success px-4 py-2">
+                        <i class="bi bi-save2 me-1"></i> Kaydet
+                    </button>
+                    <a href="/Product" class="btn btn-outline-secondary px-4 py-2 ms-2">
+                        <i class="bi bi-arrow-left"></i> Geri
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #f8fafc;
+    }
+
+    .form-label {
+        color: #333;
+    }
+
+    .card {
+        background: #fff;
+        border-radius: 16px;
+    }
+
+    .btn-success {
+        background-color: #00c853;
+        border: none;
+    }
+
+        .btn-success:hover {
+            background-color: #00b34a;
+        }
+</style>

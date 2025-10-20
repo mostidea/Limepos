@@ -1,0 +1,127 @@
+﻿@model IEnumerable<LimePos.Domain.Entities.StockCount>
+@{
+    ViewData["Title"] = "Stok Sayımı";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold text-dark"><i class="bi bi-clipboard-data me-2 text-primary"></i>Stok Sayımı</h4>
+        <a href="/StockCount/Create" class="btn btn-primary rounded-3 px-3 shadow-sm">
+            <i class="bi bi-plus-circle me-1"></i>Yeni Sayım Başlat
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ürün Adı</th>
+                        <th>Kategori</th>
+                        <th>Mevcut Stok</th>
+                        <th>Sayım Miktarı</th>
+                        <th>Fark</th>
+                        <th class="text-center">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var fark = item.CountedQuantity - item.SystemQuantity;
+                        string renk = fark == 0 ? "text-success" : (fark > 0 ? "text-warning" : "text-danger");
+
+                        <tr>
+                            <td>@item.ProductName</td>
+                            <td>@item.Category</td>
+                            <td>@item.SystemQuantity</td>
+                            <td>@item.CountedQuantity</td>
+                            <td class="@renk fw-semibold">@fark</td>
+                            <td class="text-center">
+                                <a href="/StockCount/Detail/@item.Id" class="btn btn-sm btn-soft-info rounded-3 me-1">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="/StockCount/Edit/@item.Id" class="btn btn-sm btn-soft-warning rounded-3 me-1">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <button type="button"
+                                        class="btn btn-sm btn-soft-danger rounded-3"
+                                        onclick="confirmDelete(@item.Id)">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- SweetAlert -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    function confirmDelete(id) {
+        Swal.fire({
+            title: 'Emin misin?',
+            text: 'Bu stok kaydını silmek üzeresin!',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e57373',
+            cancelButtonColor: '#9e9e9e',
+            confirmButtonText: 'Evet, sil!',
+            cancelButtonText: 'Vazgeç',
+            background: '#fdfdfd',
+            color: '#444',
+            iconColor: '#e57373',
+            customClass: {
+                popup: 'rounded-4 shadow-sm'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = '/StockCount/Delete/' + id;
+            }
+        });
+    }
+</script>
+
+<style>
+    body {
+        background-color: #f8fafc;
+    }
+
+    .card {
+        border-radius: 16px;
+    }
+
+    .btn-soft-info {
+        background-color: rgba(0, 188, 212, 0.15);
+        color: #00acc1;
+        border: none;
+    }
+
+    .btn-soft-warning {
+        background-color: rgba(255, 140, 0, 0.15);
+        color: #e67e00;
+        border: none;
+    }
+
+    .btn-soft-danger {
+        background-color: rgba(255, 99, 99, 0.15);
+        color: #e74c3c;
+        border: none;
+    }
+
+    .btn-soft-info:hover {
+        background-color: rgba(0, 188, 212, 0.25);
+    }
+
+    .btn-soft-warning:hover {
+        background-color: rgba(255, 140, 0, 0.25);
+    }
+
+    .btn-soft-danger:hover {
+        background-color: rgba(231, 76, 60, 0.25);
+    }
+</style>

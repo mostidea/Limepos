@@ -1,0 +1,32 @@
+﻿@model LimePos.Domain.Entities.StockCount
+@{
+    ViewData["Title"] = "Stok Detayı";
+    Layout = "_Layout";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-sm border-0 rounded-4" style="max-width: 700px; margin:auto; border-top: 6px solid #3b82f6;">
+        <div class="card-header bg-white border-0 text-center py-4">
+            <h4 class="fw-bold text-primary mb-2"><i class="bi bi-box-seam me-2"></i>@Model.ProductName</h4>
+            <p class="text-muted mb-0">@Model.Category</p>
+        </div>
+
+        <div class="card-body text-center">
+            <table class="table table-borderless text-start">
+                <tr><th>Sistem Stok:</th><td>@Model.SystemQuantity</td></tr>
+                <tr><th>Sayım Miktarı:</th><td>@Model.CountedQuantity</td></tr>
+                <tr><th>Fark:</th><td>@(Model.CountedQuantity - Model.SystemQuantity)</td></tr>
+                <tr><th>Oluşturulma:</th><td>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td></tr>
+            </table>
+
+            <div class="mt-4">
+                <a href="/StockCount/Edit/@Model.Id" class="btn btn-warning px-4 py-2 text-white">
+                    <i class="bi bi-pencil-square me-1"></i> Düzenle
+                </a>
+                <a href="/StockCount" class="btn btn-outline-secondary px-4 py-2">
+                    <i class="bi bi-arrow-left"></i> Geri
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

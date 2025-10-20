@@ -1,0 +1,69 @@
+﻿@model LimePos.Domain.Entities.Product
+@{
+    ViewData["Title"] = "Ürün Düzenle";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid mt-4">
+    <div class="card border-0 shadow-sm rounded-4 mx-auto" style="max-width: 1100px;">
+        <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+            <h4 class="fw-bold text-warning mb-0">
+                <i class="bi bi-pencil-square me-2"></i>Ürün Düzenle
+            </h4>
+              </div>
+
+        <div class="card-body">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Ürün Adı <span class="text-danger">*</span></label>
+                        <input asp-for="Name" class="form-control form-control-lg shadow-sm-sm" placeholder="Ürün adı giriniz" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Kategori</label>
+                        <input asp-for="Category" class="form-control form-control-lg shadow-sm-sm" placeholder="Kategori adı giriniz" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Alış Fiyatı</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">₺</span>
+                            <input asp-for="PurchasePrice" type="number" step="0.01" class="form-control border-start-0 form-control-lg" />
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Satış Fiyatı</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">₺</span>
+                            <input asp-for="SalePrice" type="number" step="0.01" class="form-control border-start-0 form-control-lg" />
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Stok Miktarı</label>
+                        <input asp-for="StockQuantity" type="number" class="form-control form-control-lg shadow-sm-sm" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Birim</label>
+                        <input asp-for="Unit" class="form-control form-control-lg shadow-sm-sm" placeholder="Adet, Kg, Litre..." />
+                    </div>
+                </div>
+
+                <div class="text-end mt-5">
+                    <button type="submit" class="btn btn-warning text-white px-4 py-2 fs-6 fw-semibold shadow-sm">
+                        <i class="bi bi-save2 me-2"></i> Güncelle
+                    </button>
+                    <a href="/Product" class="btn btn-outline-secondary px-4 py-2 fs-6 ms-2">
+                        <i class="bi bi-arrow-left"></i> Geri
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+

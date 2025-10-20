@@ -2,6 +2,8 @@ using LimePos.Infrastructure.Identity;
 using LimePos.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml;
+
 
 namespace LimePos.Web
 {
@@ -39,6 +41,13 @@ namespace LimePos.Web
             });
 
             // MVC desteði
+            builder.Services.AddControllersWithViews();
+            //// ? EPPlus lisans tanýmlamasý (.NET 9 + EPPlus 8 uyumlu)
+            //ExcelPackage.License = new LicenseOptions
+            //{
+            //    LicenseContext = LicenseContext.NonCommercial
+            //};
+
             builder.Services.AddControllersWithViews();
 
             var app = builder.Build();

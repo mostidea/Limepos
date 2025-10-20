@@ -18,11 +18,31 @@ namespace LimePos.Infrastructure.Persistence
 
         // Şirket tablomuz (Tenant)
         public DbSet<Company> Companies => Set<Company>();
+        public DbSet<Product> Products { get; set; }
+
+        public DbSet<StockCount> StockCounts { get; set; }
+        public DbSet<Stock> Stocks { get; set; }
+        public DbSet<Warehouse> Warehouses { get; set; }
+        public DbSet<StockTransfer> StockTransfers { get; set; }
 
         // Gerektiğinde model konfigürasyonu yapılacak yer
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            // 🧱 StockTransfer için özel ilişki konfigürasyonu
+            builder.Entity<StockTransfer>()
+                .HasOne(x => x.FromWarehouse)
+                .WithMany()
+                .HasForeignKey(x => x.FromWarehouseId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            builder.Entity<StockTransfer>()
+                .HasOne(x => x.ToWarehouse)
+                .WithMany()
+                .HasForeignKey(x => x.ToWarehouseId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
+
     }
 }

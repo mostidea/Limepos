@@ -1,0 +1,73 @@
+﻿@model LimePos.Domain.Entities.StockTransfer
+@{
+    ViewData["Title"] = "Yeni Stok Transferi";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid px-4 mt-4">
+    <div class="card shadow-sm border-0 rounded-4" style="max-width: 800px; margin:auto;">
+        <div class="card-header bg-white border-0 py-3">
+            <h4 class="fw-bold text-success mb-0">
+                <i class="bi bi-arrow-left-right me-2"></i>Yeni Stok Transferi
+            </h4>
+        </div>
+
+        <div class="card-body px-4 pb-4">
+            <form asp-action="Create" method="post">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Ürün</label>
+                        <select asp-for="ProductId" class="form-select form-select-lg rounded-3">
+                            <option value="">Seçiniz</option>
+                            @foreach (var p in ViewBag.Products)
+                            {
+                                <option value="@p.Id">@p.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Miktar</label>
+                        <input asp-for="Quantity" type="number" class="form-control form-control-lg rounded-3" placeholder="Miktar" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Gönderen Depo</label>
+                        <select asp-for="FromWarehouseId" class="form-select form-select-lg rounded-3">
+                            <option value="">Seçiniz</option>
+                            @foreach (var w in ViewBag.Warehouses)
+                            {
+                                <option value="@w.Id">@w.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Alan Depo</label>
+                        <select asp-for="ToWarehouseId" class="form-select form-select-lg rounded-3">
+                            <option value="">Seçiniz</option>
+                            @foreach (var w in ViewBag.Warehouses)
+                            {
+                                <option value="@w.Id">@w.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Açıklama</label>
+                        <textarea asp-for="Description" class="form-control form-control-lg rounded-3" rows="3" placeholder="Transfer hakkında açıklama"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-end">
+                    <button type="submit" class="btn btn-success px-4 py-2">
+                        <i class="bi bi-save2 me-1"></i> Kaydet
+                    </button>
+                    <a href="/StockTransfer" class="btn btn-outline-secondary px-4 py-2 ms-2">
+                        <i class="bi bi-arrow-left"></i> Geri
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

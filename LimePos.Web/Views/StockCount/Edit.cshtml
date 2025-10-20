@@ -1,0 +1,115 @@
+﻿@model LimePos.Domain.Entities.StockCount
+@{
+    ViewData["Title"] = "Stok Sayımı Düzenle";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0 rounded-4" style="max-width: 900px; margin:auto; border-top: 6px solid #ff8c00;">
+        <div class="card-header bg-white border-0 py-3">
+            <h4 class="fw-bold text-warning mb-0">
+                <i class="bi bi-pencil-square me-2"></i>Stok Sayımı Düzenle
+            </h4>
+            <p class="text-muted small mb-0">Ürün bilgilerini veya sayım miktarını güncelleyin.</p>
+        </div>
+
+        <div class="card-body px-4 pb-4">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Ürün Adı</label>
+                        <input asp-for="ProductName" class="form-control form-control-lg rounded-3" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Kategori</label>
+                        <input asp-for="Category" class="form-control form-control-lg rounded-3" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Sistem Stok Miktarı</label>
+                        <input asp-for="SystemQuantity" type="number" step="0.01" class="form-control form-control-lg rounded-3" id="systemQty" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Sayım Miktarı</label>
+                        <input asp-for="CountedQuantity" type="number" step="0.01" class="form-control form-control-lg rounded-3" id="countedQty" oninput="calculateDifference()" />
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Fark</label>
+                        <input type="text" id="difference" class="form-control form-control-lg rounded-3 bg-light text-center fw-bold" readonly />
+                    </div>
+                </div>
+
+                <div class="mt-4 text-end">
+                    <button type="submit" class="btn btn-warning text-white px-4 py-2">
+                        <i class="bi bi-save2 me-1"></i> Güncelle
+                    </button>
+                    <a href="/StockCount" class="btn btn-outline-secondary px-4 py-2 ms-2">
+                        <i class="bi bi-arrow-left"></i> Geri Dön
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 🧮 Fark Hesaplama -->
+<script>
+    function calculateDifference() {
+        const systemQty = parseFloat(document.getElementById('systemQty').value) || 0;
+        const countedQty = parseFloat(document.getElementById('countedQty').value) || 0;
+        const diff = countedQty - systemQty;
+
+        const diffInput = document.getElementById('difference');
+        diffInput.value = diff.toFixed(2);
+
+        diffInput.classList.remove("text-danger", "text-success", "text-warning");
+        if (diff === 0) {
+            diffInput.classList.add("text-success");
+        } else if (diff > 0) {
+            diffInput.classList.add("text-warning");
+        } else {
+            diffInput.classList.add("text-danger");
+        }
+    }
+
+    // Sayfa yüklenince farkı hesapla (düzenleme ekranı açıldığında)
+    document.addEventListener("DOMContentLoaded", calculateDifference);
+</script>
+
+<style>
+    body {
+        background-color: #f8fafc;
+    }
+
+    .card {
+        background: #fff;
+        border-radius: 16px;
+    }
+
+    .form-label {
+        color: #444;
+    }
+
+    .btn-warning {
+        background-color: #ff8c00;
+        border: none;
+    }
+
+        .btn-warning:hover {
+            background-color: #e57c00;
+        }
+
+    .form-control:focus {
+        box-shadow: 0 0 0 0.2rem rgba(255, 140, 0, 0.25);
+        border-color: #ff8c00;
+    }
+
+    #difference {
+        font-size: 1.1rem;
+    }
+</style>

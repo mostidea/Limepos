@@ -1,0 +1,46 @@
+﻿@model IEnumerable<LimePos.Domain.Entities.StockTransfer>
+@{
+    ViewData["Title"] = "Stok Transferleri";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold text-primary">
+            <i class="bi bi-arrow-left-right me-2"></i>Stok Transferleri
+        </h4>
+        <a href="/StockTransfer/Create" class="btn btn-success rounded-3 px-3 shadow-sm">
+            <i class="bi bi-plus-circle me-1"></i>Yeni Transfer
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ürün</th>
+                        <th>Gönderen Depo</th>
+                        <th>Alan Depo</th>
+                        <th>Miktar</th>
+                        <th>Tarih</th>
+                        <th>Açıklama</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Product?.Name</td>
+                            <td>@item.FromWarehouse?.Name</td>
+                            <td>@item.ToWarehouse?.Name</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.TransferDate.ToString("dd.MM.yyyy")</td>
+                            <td>@item.Description</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,27 +1,30 @@
-﻿using LimePos.Infrastructure.Identity;
+﻿using LimePos.Infrastructure.Identity.Entities;
+using LimePos.Infrastructure.Services.Otp;
+using LimePos.Web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authentication;
-using System.Security.Claims;
-using System.Threading.Tasks;
-using System.Collections.Generic;
-using Microsoft.AspNetCore.Authorization;
 
 namespace LimePos.Web.Controllers
 {
-    [AllowAnonymous] // Login ve Register sayfaları için erişime izin ver
     public class AccountController : Controller
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly SignInManager<AppUser> _signInManager;
 
-        public AccountController(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager)
+        public AccountController(
+            UserManager<AppUser> userManager,
+            SignInManager<AppUser> signInManager)
         {
             _userManager = userManager;
             _signInManager = signInManager;
         }
 
-        // 🔹 LOGIN GET
+        // =====================================================
+        // LOGIN
+        // =====================================================
+
+        [AllowAnonymous]
         [HttpGet]
         public IActionResult Login()
         {
@@ -31,43 +34,62 @@ namespace LimePos.Web.Controllers
             return View();
         }
 
-        // 🔹 LOGIN POST
+        [AllowAnonymous]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(string email, string password)
+        public async Task<IActionResult> Login(
+            string email,
+            string password,
+            bool rememberMe = false)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
-                ModelState.AddModelError("", "E-posta ve şifre zorunludur.");
+                ModelState.AddModelError("", "E-posta / Telefon ve şifre zorunludur.");
                 return View();
             }
 
-            var user = await _userManager.FindByEmailAsync(email);
+            // 🔍 Email veya Telefon ile kullanıcı bul
+            var user =
+                await _userManager.FindByEmailAsync(email)
+                ?? _userManager.Users.FirstOrDefault(u => u.PhoneNumber == email);
+
             if (user == null)
             {
                 ModelState.AddModelError("", "Kullanıcı bulunamadı.");
                 return View();
             }
 
-            var result = await _signInManager.PasswordSignInAsync(user, password, false, false);
-            if (result.Succeeded)
-            {
-                // Kullanıcıyı giriş yaptır
-                var claims = new List<Claim>
-                {
-                    new Claim(ClaimTypes.Name, user.FullName ?? user.UserName)
-                };
-                var identity = new ClaimsIdentity(claims, "login");
-                await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
+            var result = await _signInManager.PasswordSignInAsync(
+                user,
+                password,
+                rememberMe,
+                lockoutOnFailure: false
+            );
 
-                return RedirectToAction("Index", "Home");
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError("", "Giriş başarısız. Bilgilerinizi kontrol edin.");
+                return View();
             }
 
-            ModelState.AddModelError("", "Giriş başarısız. Bilgilerinizi kontrol edin.");
-            return View();
+            // 📌 (İleride LoginLog tablosuna yazılabilir)
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+            var device = Request.Headers["User-Agent"].ToString();
+
+            // 🔐 Rol bazlı yönlendirme
+            var roles = await _userManager.GetRolesAsync(user);
+
+            if (roles.Contains("SuperAdmin"))
+                return RedirectToAction("Index", "AdminDashboard");
+
+            return RedirectToAction("Index", "Home");
         }
 
-        // 🔹 REGISTER GET
+        // =====================================================
+        // REGISTER
+        // =====================================================
+
+        [AllowAnonymous]
         [HttpGet]
         public IActionResult Register()
         {
@@ -77,10 +99,13 @@ namespace LimePos.Web.Controllers
             return View();
         }
 
-        // 🔹 REGISTER POST
+        [AllowAnonymous]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register(string fullName, string email, string password)
+        public async Task<IActionResult> Register(
+            string fullName,
+            string email,
+            string password)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
@@ -92,14 +117,17 @@ namespace LimePos.Web.Controllers
             {
                 UserName = email,
                 Email = email,
-                FullName = fullName
+                FullName = string.IsNullOrWhiteSpace(fullName)
+                    ? "İsimsiz Kullanıcı"
+                    : fullName
             };
 
             var result = await _userManager.CreateAsync(user, password);
+
             if (result.Succeeded)
             {
-                // Kayıt başarılı → Login sayfasına yönlendir
-                return RedirectToAction("Login", "Account");
+                await _userManager.AddToRoleAsync(user, "Business");
+                return RedirectToAction("Login");
             }
 
             foreach (var error in result.Errors)
@@ -108,18 +136,137 @@ namespace LimePos.Web.Controllers
             return View();
         }
 
-        // 🔒 LOGOUT
+        // =====================================================
+        // FORGOT PASSWORD
+        // =====================================================
+
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult ForgotPassword()
+        {
+            return View();
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                ModelState.AddModelError("", "E-posta adresi zorunludur.");
+                return View();
+            }
+
+            var user = await _userManager.FindByEmailAsync(email);
+
+            // 🔐 Güvenlik: kullanıcı yoksa bile başarılı gibi davran
+            if (user == null)
+            {
+                ViewBag.Success = true;
+                return View();
+            }
+
+            // 🔢 OTP üretimi (email / sms)
+            // otpService burada çağrılabilir (ileride)
+            // şimdilik VerifyOtp ekranına yönlendiriyoruz
+
+            return RedirectToAction("VerifyOtp", new { userId = user.Id });
+        }
+
+        // =====================================================
+        // OTP VERIFY
+        // =====================================================
+
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult VerifyOtp(string userId)
+        {
+            if (string.IsNullOrEmpty(userId))
+                return RedirectToAction("Login");
+
+            return View(new VerifyOtpVm { UserId = userId });
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VerifyOtp(
+            VerifyOtpVm model,
+            [FromServices] IOtpService otpService)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var isValid = await otpService.VerifyOtpAsync(model.UserId, model.Code);
+
+            if (!isValid)
+            {
+                ModelState.AddModelError("", "OTP kodu geçersiz veya süresi dolmuş.");
+                return View(model);
+            }
+
+            return RedirectToAction("ResetPassword", new { userId = model.UserId });
+        }
+
+        // =====================================================
+        // RESET PASSWORD (OTP SONRASI)
+        // =====================================================
+
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult ResetPassword(string userId)
+        {
+            if (string.IsNullOrEmpty(userId))
+                return RedirectToAction("Login");
+
+            return View(new ResetPasswordVm
+            {
+                UserId = userId
+            });
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordVm model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.FindByIdAsync(model.UserId);
+            if (user == null)
+                return RedirectToAction("Login");
+
+            // 🔐 Token burada güvenli şekilde üretilir
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            var result = await _userManager.ResetPasswordAsync(
+                user,
+                token,
+                model.NewPassword
+            );
+
+            if (result.Succeeded)
+                return RedirectToAction("Login");
+
+            foreach (var error in result.Errors)
+                ModelState.AddModelError("", error.Description);
+
+            return View(model);
+        }
+
+        // =====================================================
+        // LOGOUT
+        // =====================================================
+
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
-            // Oturumu ve kimlik çerezlerini temizle
             await _signInManager.SignOutAsync();
-            await HttpContext.SignOutAsync();
-
-            // Giriş sayfasına yönlendir
-            return RedirectToAction("Login", "Account");
+            return RedirectToAction("Login");
         }
     }
 }

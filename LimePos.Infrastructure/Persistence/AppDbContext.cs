@@ -1,9 +1,7 @@
 ﻿using LimePos.Domain.Entities;
-using LimePos.Infrastructure.Identity;
+using LimePos.Infrastructure.Identity.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
-using System.Reflection.Emit;
 
 namespace LimePos.Infrastructure.Persistence
 {
@@ -16,21 +14,30 @@ namespace LimePos.Infrastructure.Persistence
         {
         }
 
-        // Şirket tablomuz (Tenant)
+        // =========================
+        // CORE TABLOLAR
+        // =========================
+
         public DbSet<Company> Companies => Set<Company>();
         public DbSet<Product> Products { get; set; }
+
+        // 🔐 OTP / 2FA TABLOSU
+        public DbSet<UserOtp> UserOtps { get; set; }
+
+        // =========================
+        // STOK & DEPO
+        // =========================
 
         public DbSet<StockCount> StockCounts { get; set; }
         public DbSet<Stock> Stocks { get; set; }
         public DbSet<Warehouse> Warehouses { get; set; }
         public DbSet<StockTransfer> StockTransfers { get; set; }
 
-        // Gerektiğinde model konfigürasyonu yapılacak yer
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 
-            // 🧱 StockTransfer için özel ilişki konfigürasyonu
+            // 🧱 StockTransfer ilişkileri
             builder.Entity<StockTransfer>()
                 .HasOne(x => x.FromWarehouse)
                 .WithMany()
@@ -43,6 +50,5 @@ namespace LimePos.Infrastructure.Persistence
                 .HasForeignKey(x => x.ToWarehouseId)
                 .OnDelete(DeleteBehavior.NoAction);
         }
-
     }
 }

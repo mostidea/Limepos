@@ -1,4 +1,4 @@
-using LimePos.Infrastructure.Identity;
+using LimePos.Infrastructure.Identity.Entities;
 using LimePos.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

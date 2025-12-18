@@ -22,16 +22,24 @@ namespace LimePos.Web
             );
 
             // =====================================
-            // 2?? IDENTITY
+            // IDENTITY
             // =====================================
             builder.Services.AddIdentity<AppUser, AppRole>(options =>
             {
+                // ?? PAROLA POLÝTÝKASI
                 options.Password.RequireDigit = true;
                 options.Password.RequiredLength = 6;
                 options.Password.RequireUppercase = false;
                 options.Password.RequireLowercase = false;
                 options.Password.RequireNonAlphanumeric = false;
+
+                // ?? KULLANICI
                 options.User.RequireUniqueEmail = true;
+
+                // ?? LOCKOUT (YANLIÞ GÝRÝÞ HAKKI)
+                options.Lockout.MaxFailedAccessAttempts = 3;               // 5 yanlýþ deneme
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15); // 15 dk kilit
+                options.Lockout.AllowedForNewUsers = true;
             })
             .AddEntityFrameworkStores<AppDbContext>()
             .AddDefaultTokenProviders();

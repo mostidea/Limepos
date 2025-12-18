@@ -20,4 +20,8 @@
     <ProjectReference Include="..\LimePos.Infrastructure\LimePos.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\uploads\profile\" />
+  </ItemGroup>
+
 </Project>

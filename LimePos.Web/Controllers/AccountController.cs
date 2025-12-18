@@ -1,4 +1,6 @@
-﻿using LimePos.Infrastructure.Identity.Entities;
+﻿using LimePos.Domain.Entities;
+using LimePos.Infrastructure.Identity.Entities;
+using LimePos.Infrastructure.Persistence;
 using LimePos.Infrastructure.Services.Otp;
 using LimePos.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -11,13 +13,16 @@ namespace LimePos.Web.Controllers
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly SignInManager<AppUser> _signInManager;
+        private readonly AppDbContext appDbContext;
 
         public AccountController(
             UserManager<AppUser> userManager,
-            SignInManager<AppUser> signInManager)
+            SignInManager<AppUser> signInManager,
+            AppDbContext appDbContext)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            this.appDbContext = appDbContext;
         }
 
         // =====================================================
@@ -37,10 +42,7 @@ namespace LimePos.Web.Controllers
         [AllowAnonymous]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(
-            string email,
-            string password,
-            bool rememberMe = false)
+        public async Task<IActionResult> Login(string email, string password, bool rememberMe = false)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
@@ -59,31 +61,41 @@ namespace LimePos.Web.Controllers
                 return View();
             }
 
-            var result = await _signInManager.PasswordSignInAsync(
-                user,
-                password,
-                rememberMe,
-                lockoutOnFailure: false
-            );
+            // 🔐 Giriş denemesi
+            var result = await _signInManager.PasswordSignInAsync(user, password, rememberMe, lockoutOnFailure: false);
 
             if (!result.Succeeded)
             {
-                ModelState.AddModelError("", "Giriş başarısız. Bilgilerinizi kontrol edin.");
+                //yanlış şifre için tabloya kayıt eklenebilir   
+
+                var dto = new UserLog
+                {
+                    AppUserId = Guid.Parse(user.Id),
+                    Message = "Yanlış şifre denemesi"
+                };
+                await appDbContext.UserLogs.AddAsync(dto);
+                await appDbContext.SaveChangesAsync();
+
+                ModelState.AddModelError("", "Giriş başarısız. Bilgilerinizi kontrol edin." + "Yanlış şifre denemesi" + user.AccessFailedCount);
                 return View();
             }
 
-            // 📌 (İleride LoginLog tablosuna yazılabilir)
-            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
-            var device = Request.Headers["User-Agent"].ToString();
+            // ✅ SON GİRİŞ BİLGİLERİNİ DB'YE YAZ (TEK YER)
+            user.LastLoginDate = DateTime.Now;
+            user.LastLoginIp = HttpContext.Connection.RemoteIpAddress?.ToString();
+            await _userManager.UpdateAsync(user);
 
-            // 🔐 Rol bazlı yönlendirme
+            // 🔐 ROLÜ DB'DEN AL
             var roles = await _userManager.GetRolesAsync(user);
+            var role = roles.FirstOrDefault() ?? "Kullanıcı";
 
-            if (roles.Contains("SuperAdmin"))
+            // 🔁 ROL BAZLI YÖNLENDİRME
+            if (role == "Admin")
                 return RedirectToAction("Index", "AdminDashboard");
 
             return RedirectToAction("Index", "Home");
         }
+
 
         // =====================================================
         // REGISTER
@@ -268,5 +280,85 @@ namespace LimePos.Web.Controllers
             await _signInManager.SignOutAsync();
             return RedirectToAction("Login");
         }
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> LoginAjax(
+     string email,
+     string password,
+     bool rememberMe = false)
+        {
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "E-posta ve şifre zorunludur."
+                });
+            }
+
+            var user =
+                await _userManager.FindByEmailAsync(email)
+                ?? _userManager.Users.FirstOrDefault(u => u.PhoneNumber == email);
+
+            if (user == null)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Kullanıcı bulunamadı."
+                });
+            }
+
+            // 🔒 HESAP ZATEN KİLİTLİ Mİ?
+            if (await _userManager.IsLockedOutAsync(user))
+            {
+                return Json(new
+                {
+                    success = false,
+                    locked = true
+                });
+            }
+
+            // 🔐 GİRİŞ DENEMESİ
+            var result = await _signInManager.PasswordSignInAsync(
+                user,
+                password,
+                rememberMe,
+                lockoutOnFailure: true // ❗ ÇOK ÖNEMLİ
+            );
+
+            // ❌ HATALI ŞİFRE
+            if (!result.Succeeded)
+            {
+                var failedCount = await _userManager.GetAccessFailedCountAsync(user);
+                var maxAttempts = _userManager.Options.Lockout.MaxFailedAccessAttempts;
+                var remaining = maxAttempts - failedCount;
+
+                return Json(new
+                {
+                    success = false,
+                    message = remaining > 0
+                        ? $"Hatalı şifre. Kalan deneme hakkı: {remaining}"
+                        : "Hesabınız kilitlendi.",
+                    locked = remaining <= 0
+                });
+            }
+
+            // ✅ BAŞARILI GİRİŞ → SAYAÇ SIFIRLANIR
+            await _userManager.ResetAccessFailedCountAsync(user);
+
+            user.LastLoginDate = DateTime.Now;
+            user.LastLoginIp = HttpContext.Connection.RemoteIpAddress?.ToString();
+            await _userManager.UpdateAsync(user);
+
+            return Json(new
+            {
+                success = true,
+                redirectUrl = Url.Action("Index", "Home")
+            });
+        }
+
+
     }
 }

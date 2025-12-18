@@ -32,6 +32,7 @@ namespace LimePos.Infrastructure.Persistence
         public DbSet<Stock> Stocks { get; set; }
         public DbSet<Warehouse> Warehouses { get; set; }
         public DbSet<StockTransfer> StockTransfers { get; set; }
+        public DbSet<UserLog>  UserLogs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

@@ -1,0 +1,166 @@
+﻿@model LimePos.Web.ViewModels.Settings.PasswordSecurityVm
+@{
+    ViewData["Title"] = "Parola & Güvenlik";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="container-fluid mt-4">
+
+    <!-- Başlık -->
+    <div class="d-flex align-items-center gap-2 mb-4">
+        <a href="/Settings/Profile" class="btn btn-light border">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <h4 class="mb-0 fw-semibold">Parola & Güvenlik</h4>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- 🔐 PAROLA DEĞİŞTİR -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+
+                    <h6 class="fw-semibold mb-3">Parola Değiştir</h6>
+
+                    <div class="mb-3">
+                        <label class="form-label">Mevcut Parola</label>
+                        <input id="currentPassword"
+                               type="password"
+                               class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Yeni Parola</label>
+                        <input id="newPassword"
+                               type="password"
+                               class="form-control" />
+                        <small id="passwordStrength" class="text-muted"></small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Yeni Parola (Tekrar)</label>
+                        <input id="confirmPassword"
+                               type="password"
+                               class="form-control" />
+                    </div>
+
+                    <button id="btnChangePassword"
+                            class="btn btn-primary">
+                        Parolayı Güncelle
+                    </button>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- 🔎 GÜVENLİK BİLGİLERİ -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+
+                    <h6 class="fw-semibold mb-3">Güvenlik Bilgileri</h6>
+
+                    <div class="mb-2">
+                        Son Giriş:
+                        <strong>
+                            @(Model.LastLoginDate?.ToString("dd.MM.yyyy HH:mm") ?? "Henüz yok")
+                        </strong>
+                    </div>
+
+                    <div class="mb-2">
+                        Son IP:
+                        <strong>@(Model.LastLoginIp ?? "-")</strong>
+                    </div>
+
+                    <div class="mb-2">
+                        Parola Son Değişim:
+                        <strong>
+                            @(Model.PasswordLastChanged?.ToString("dd.MM.yyyy HH:mm") ?? "-")
+                        </strong>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 👑 AKTİF OTURUMLAR -->
+    @if (Model.IsAdmin)
+    {
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-body">
+
+                <h6 class="fw-semibold mb-2">Aktif Oturumlar</h6>
+
+                <div class="text-muted small">
+                    • Chrome / Windows – 85.102.xx.xx – Aktif <br />
+                    • Safari / iPhone – 192.168.xx.xx – Aktif
+                </div>
+
+                <small class="text-muted d-block mt-2">
+                    (Bu bölüm backend ile genişletilecek)
+                </small>
+
+            </div>
+        </div>
+    }
+
+</div>
+
+<script>
+    // 🔒 PAROLA GÜÇ GÖSTERGESİ
+    const newPwd = document.getElementById("newPassword");
+    const strengthText = document.getElementById("passwordStrength");
+
+    newPwd.addEventListener("input", () => {
+        const val = newPwd.value;
+        let score = 0;
+
+        if (val.length >= 8) score++;
+        if (/[A-Z]/.test(val)) score++;
+        if (/[0-9]/.test(val)) score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+
+        const levels = ["Çok Zayıf", "Zayıf", "Orta", "Güçlü", "Çok Güçlü"];
+        strengthText.innerText = "Parola Gücü: " + levels[score];
+    });
+
+    // 🔐 AJAX PAROLA DEĞİŞTİR
+    document.getElementById("btnChangePassword").addEventListener("click", () => {
+
+        const data = {
+            currentPassword: document.getElementById("currentPassword").value,
+            newPassword: newPwd.value,
+            confirmPassword: document.getElementById("confirmPassword").value
+        };
+
+        fetch("/Settings/ChangePasswordAjax", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        })
+        .then(res => res.json())
+        .then(res => {
+
+            if (!res.success) {
+                Swal.fire("Hata", res.message, "error");
+                return;
+            }
+
+            Swal.fire({
+                icon: "success",
+                title: "Parola Güncellendi",
+                text: "Güvenliğiniz için yeniden giriş yapmanız gerekiyor.",
+                confirmButtonText: "Tamam"
+            }).then(() => {
+                window.location.href = res.redirectUrl;
+            });
+        });
+    });
+</script>

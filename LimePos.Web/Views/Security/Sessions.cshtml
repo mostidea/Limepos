@@ -1,0 +1,52 @@
+﻿@model List<UserSession>
+
+<h4 class="mb-4">Aktif Oturumlar</h4>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Cihaz Adı</th>
+            <th>IP Adresi</th>
+            <th>Giriş Tarihi</th>
+            <th>Durum</th>
+            <th>İşlem</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.DeviceName</td>
+                <td>@s.IpAddress</td>
+                <td>@s.LoginAt.ToLocalTime()</td>
+                <td>
+                    @if (s.IsActive)
+                    {
+                        <span class="badge bg-success">Aktif</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Sonlandırıldı</span>
+                    }
+                </td>
+                <td>
+                    @if (s.IsActive)
+                    {
+                        <button class="btn btn-sm btn-primary"
+                                onclick="terminate('@s.Id')">
+                            Oturumu Sonlandır
+                        </button>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<p class="text-muted">
+    Şüpheli bir oturum görüyorsanız hemen sonlandırın.
+</p>
+
+<button class="btn btn-outline-primary" onclick="terminateAll()">
+    Tüm Oturumları Kapat
+</button>

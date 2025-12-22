@@ -7,7 +7,7 @@ namespace LimePos.Domain.Entities
     public class Product
     {
         [Key]
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
         [Required, StringLength(100)]
         public string Name { get; set; }

@@ -25,7 +25,7 @@ namespace LimePos.Infrastructure.Identity.Entities
         // ==============================
 
         // Hangi şirkete ait
-        public int? CompanyId { get; set; }
+        public Guid CompanyId { get; set; }
 
         // Navigation (ÖNEMLİ)
         public Company? Company { get; set; }

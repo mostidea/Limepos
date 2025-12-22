@@ -14,7 +14,7 @@ namespace LimePos.Web.ViewModels.Settings
 
         public string? ProfileImagePath { get; set; }
 
-        public int? CompanyId { get; set; }
+        public Guid CompanyId { get; set; }
         public string CompanyName { get; set; } = "-";
 
         public DateTime? LastLoginDate { get; set; }

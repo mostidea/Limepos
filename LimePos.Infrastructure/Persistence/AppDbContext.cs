@@ -20,7 +20,7 @@ namespace LimePos.Infrastructure.Persistence
 
         public DbSet<Company> Companies => Set<Company>();
         public DbSet<Product> Products { get; set; }
-
+        public DbSet<UserSession> UserSessions { get; set; }
         // 🔐 OTP / 2FA TABLOSU
         public DbSet<UserOtp> UserOtps { get; set; }
 

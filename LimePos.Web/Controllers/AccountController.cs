@@ -6,6 +6,7 @@ using LimePos.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace LimePos.Web.Controllers
 {
@@ -79,6 +80,25 @@ namespace LimePos.Web.Controllers
                 ModelState.AddModelError("", "Giriş başarısız. Bilgilerinizi kontrol edin." + "Yanlış şifre denemesi" + user.AccessFailedCount);
                 return View();
             }
+            // ===============================
+            // AKTİF OTURUM KAYDI OLUŞTUR
+            // ===============================
+            var session = new UserSession
+            {
+                Id = Guid.NewGuid(),
+                UserId = Guid.Parse(user.Id),
+                CompanyId = Guid.Empty,
+                // ⚠️ AppUser’da CompanyId varsa
+                SessionToken = Guid.NewGuid().ToString(),
+                DeviceName = Request.Headers["User-Agent"].ToString(),
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown",
+                LoginAt = DateTime.UtcNow,
+                IsActive = true
+            };
+
+            await appDbContext.UserSessions.AddAsync(session);
+            await appDbContext.SaveChangesAsync();
+
 
             // ✅ SON GİRİŞ BİLGİLERİNİ DB'YE YAZ (TEK YER)
             user.LastLoginDate = DateTime.Now;
@@ -271,15 +291,29 @@ namespace LimePos.Web.Controllers
         // =====================================================
         // LOGOUT
         // =====================================================
-
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
+            var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            var activeSessions = appDbContext.UserSessions
+                .Where(x => x.UserId == userId && x.IsActive)
+                .ToList();
+
+            foreach (var session in activeSessions)
+            {
+                session.IsActive = false;
+                session.LogoutAt = DateTime.UtcNow;
+            }
+
+            await appDbContext.SaveChangesAsync();
             await _signInManager.SignOutAsync();
+
             return RedirectToAction("Login");
         }
+
         [AllowAnonymous]
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -347,6 +381,21 @@ namespace LimePos.Web.Controllers
 
             // ✅ BAŞARILI GİRİŞ → SAYAÇ SIFIRLANIR
             await _userManager.ResetAccessFailedCountAsync(user);
+            var session = new UserSession
+            {
+                Id = Guid.NewGuid(),
+                UserId = Guid.Parse(user.Id),
+                CompanyId = Guid.Empty,
+
+                SessionToken = Guid.NewGuid().ToString(),
+                DeviceName = Request.Headers["User-Agent"].ToString(),
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown",
+                LoginAt = DateTime.UtcNow,
+                IsActive = true
+            };
+
+            await appDbContext.UserSessions.AddAsync(session);
+            await appDbContext.SaveChangesAsync();
 
             user.LastLoginDate = DateTime.Now;
             user.LastLoginIp = HttpContext.Connection.RemoteIpAddress?.ToString();

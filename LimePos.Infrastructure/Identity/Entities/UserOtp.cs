@@ -7,7 +7,7 @@ namespace LimePos.Infrastructure.Identity.Entities
     public class UserOtp
     {
         [Key]
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
         // Hangi kullanıcıya ait
         [Required]

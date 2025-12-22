@@ -5,10 +5,10 @@ namespace LimePos.Domain.Entities
 {
     public class Stock
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
         // 🔗 Ürün ile ilişki
-        public int ProductId { get; set; }
+        public Guid ProductId { get; set; }
         public Product Product { get; set; }
 
         // 📦 Stok miktarı

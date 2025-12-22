@@ -2,7 +2,7 @@
 {
     public class StockCount
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
         public string ProductName { get; set; }
         public string Category { get; set; }
         public decimal SystemQuantity { get; set; } // Sistemde görünen miktar

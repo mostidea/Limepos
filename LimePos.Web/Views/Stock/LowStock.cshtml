@@ -1,4 +1,5 @@
 ﻿@model IEnumerable<LimePos.Domain.Entities.Product>
+
 @{
     ViewData["Title"] = "Azalan Ürünler";
     Layout = "_Layout";
@@ -9,6 +10,7 @@
         <h4 class="fw-bold text-danger">
             <i class="bi bi-exclamation-circle me-2"></i>Azalan Ürünler
         </h4>
+
         <a href="/Product/Create" class="btn btn-success rounded-3 px-3 shadow-sm">
             <i class="bi bi-plus-circle me-1"></i>Yeni Ürün Ekle
         </a>
@@ -16,6 +18,7 @@
 
     <div class="card shadow-sm border-0 rounded-4">
         <div class="card-body p-4">
+
             <table class="table table-hover align-middle">
                 <thead class="table-light">
                     <tr>
@@ -27,33 +30,44 @@
                         <th class="text-center">İşlemler</th>
                     </tr>
                 </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
-                        if (item.StockQuantity <= item.MinStock)
-                        {
-                            string durum = item.StockQuantity == 0 ? "Stok Tükendi" : "Azaldı";
-                            string renk = item.StockQuantity == 0 ? "bg-danger text-white" : "bg-warning text-dark";
 
-                            <tr>
-                                <td>@item.Name</td>
-                                <td>@item.Category</td>
-                                <td>@item.StockQuantity</td>
-                                <td>@item.MinStock</td>
-                                <td><span class="badge @renk px-3 py-2">@durum</span></td>
-                                <td class="text-center">
-                                    <a href="/Product/Detail/@item.Id" class="btn btn-sm btn-soft-info rounded-3 me-1">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                    <a href="/Product/Edit/@item.Id" class="btn btn-sm btn-soft-warning rounded-3 me-1">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                        }
+                <tbody>
+                    @foreach (var item in Model.Where(x => x.StockQuantity <= x.MinStock))
+
+                    {
+                        var durum = item.StockQuantity == 0
+                        ? "Stok Tükendi"
+                        : "Azaldı";
+
+                        var renk = item.StockQuantity == 0
+                        ? "bg-danger text-white"
+                        : "bg-warning text-dark";
+
+                        <tr>
+                            <td>@item.Name</td>
+                            <td>@item.Category</td>
+                            <td>@item.StockQuantity</td>
+                            <td>@item.MinStock</td>
+                            <td>
+                                <span class="badge @renk px-3 py-2">
+                                    @durum
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <a href="/Product/Detail/@item.Id"
+                                   class="btn btn-sm btn-soft-info rounded-3 me-1">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="/Product/Edit/@item.Id"
+                                   class="btn btn-sm btn-soft-warning rounded-3 me-1">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            </td>
+                        </tr>
                     }
                 </tbody>
             </table>
+
         </div>
     </div>
 </div>

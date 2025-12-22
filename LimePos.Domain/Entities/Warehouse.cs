@@ -4,7 +4,7 @@ namespace LimePos.Domain.Entities
 {
     public class Warehouse
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
         // 📦 Depo Adı
         public string Name { get; set; }

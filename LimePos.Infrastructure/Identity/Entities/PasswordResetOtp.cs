@@ -4,7 +4,7 @@ namespace LimePos.Infrastructure.Identity.Entities
 {
     public class PasswordResetOtp
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
         public string UserId { get; set; } = null!;
 
